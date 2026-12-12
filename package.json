@@ -86,9 +86,9 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "nano-benchmark": "^1.3.0",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.2",
     "tape-six": "^1.18.1",
     "tape-six-puppeteer": "^1.2.2",
     "typescript": "^7.0.2"
