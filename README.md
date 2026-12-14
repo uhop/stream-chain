@@ -16,7 +16,15 @@ Why it might be for you:
 
 ## Example
 
-Read a huge JSONL dump, transform each record, write the result back out &mdash; record by record, in constant memory:
+Read a huge JSONL dump, transform each record, write the result back out &mdash; record by record, in constant memory. For example, save these records as `users.jsonl`:
+
+```jsonl
+{"id":1,"active":true}
+{"id":2,"active":false}
+{"id":3,"active":true,"plan":"pro"}
+```
+
+Run this example from the same directory:
 
 ```js
 import chain from 'stream-chain';
@@ -26,7 +34,7 @@ import stringerToFile from 'stream-chain/jsonl/file/stringer.js';
 const pipeline = chain([
   parseFile(), // read line-by-line -> {key, value} per record
   ({value}) => (value.active ? value : chain.none), // drop inactive records
-  async user => ({...user, plan: await lookupPlan(user.id)}), // enrich asynchronously
+  user => ({...user, plan: user.plan ?? 'free'}), // fill in missing plans
   stringerToFile('active-users.jsonl') // write results back out
 ]);
 
