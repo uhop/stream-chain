@@ -45,7 +45,7 @@ The full tree is in [ARCHITECTURE.md § Project layout](./ARCHITECTURE.md#projec
 - Semicolons are enforced by Prettier (default `semi: true`).
 - All public modules declare both `export default X` and `export {X}` for the same value.
 - `// @ts-self-types="./<file>.d.ts"` directive at the top of every `.js`; JSDoc lives in the paired `.d.ts`, not in `.js`.
-- The package is `stream-chain`. Every symbol, public or internal, is `Symbol.for('object-stream.<name>')`, never `Symbol()`: another library can then follow stream-chain's protocol by defining the same well-known symbol, without depending on stream-chain to import it. Recognize a `Stop` with `defs.isStop()`, never `instanceof`, for the same reason: a compatible library marks its own error class with `stopErrorSymbol`, which `isStop()` checks.
+- The package is `stream-chain`. A symbol that leaves its module is `Symbol.for('object-stream.<name>')`: another library can then follow stream-chain's protocol by defining the same well-known symbol, without depending on stream-chain to import it. A symbol used only inside its module may be a plain `Symbol()`. Recognize a `Stop` with `defs.isStop()`, never `instanceof`, for the same reason: a compatible library marks its own error class with `stopErrorSymbol`, which `isStop()` checks.
 
 ## Critical rules
 
