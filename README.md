@@ -65,6 +65,7 @@ BSD-3-Clause
 
 ## Release History
 
+- 4.4.3 _Bugfixes: `lines()` keeps an extra carriage return before a CRLF wherever the input is split into chunks (thx [fbirds5230](https://github.com/fbirds5230)), the package root's typings declare the stream guards it exports (thx [ImmortalWhiteIsBack](https://github.com/ImmortalWhiteIsBack))._
 - 4.4.2 _Bugfix: `readableFrom()` and `readableWebStreamFrom()` close their source iterators when a stream stops early (thx [mayankdhingra02](https://github.com/mayankdhingra02))._
 - 4.4.1 _Bugfix: `gen()`, `fun()`, `pipe()`, and the `/core` `chain()` pass `null` and `undefined` through again, as documented. The stream drivers still drop them._
 - 4.4.0 _`drain()` ends a `pipe()` run on its `stop` without an exception. New `isStop()` and `stopErrorSymbol` recognize a `Stop` from a compatible library. Bugfix: `asyncBlockWriter` keeps a surrogate pair split between two strings in one write (thx [edsonsims](https://github.com/edsonsims))._
