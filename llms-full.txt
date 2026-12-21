@@ -494,11 +494,11 @@ chain([batch(3)]); // input: 1,2,3,4,5 → output: [1,2,3], [4,5]
 
 ### lines()
 
-Split a byte/string stream into lines.
+Split a stream of strings into lines. A line ends at LF or CRLF, which is dropped. Every other character stays in the line: a lone CR, an extra CR before a CRLF, and U+0085, U+2028, and U+2029. The text after the last line end is emitted at the end, unless it is empty. The result does not depend on where the input is split into chunks. For bytes, put `fixUtf8Stream()` in front.
 
 ```js
 import lines from 'stream-chain/utils/lines.js';
-chain([lines()]); // input: "a\nb\nc" → output: "a", "b", "c"
+chain([lines()]); // input: "a\nb\r\nc\rd" → output: "a", "b", "c\rd"
 ```
 
 ### fixUtf8Stream(options?)

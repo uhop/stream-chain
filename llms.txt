@@ -170,7 +170,7 @@ All utilities return functions for use in `chain()`.
 ### Stream helpers
 
 - `batch(size)` — group items into arrays of `size`.
-- `lines()` — split byte stream into lines.
+- `lines()` — split a string stream into lines at LF or CRLF; put `fixUtf8Stream()` first for bytes.
 - `fixUtf8Stream({ignoreBOM?})` — repartition chunks for valid UTF-8; drops a byte-order mark that starts the stream unless `ignoreBOM`.
 - `readableFrom({iterable})` — convert iterable to Node `Readable`.
 - `readableWebStreamFrom({iterable})` — convert iterable to Web `ReadableStream`.
