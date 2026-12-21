@@ -189,8 +189,8 @@ For this reason `fun()` is intentionally NOT on the default `stream-chain` / `/n
 
 `chain()` in `/node` detects stream types to decide how to integrate them:
 
-- **Node streams**: `isReadableNodeStream`, `isWritableNodeStream`, `isDuplexNodeStream` (local to `src/index.js`).
-- **Web streams**: `isReadableWebStream`, `isWritableWebStream`, `isDuplexWebStream` (canonical in `src/defs.js`, re-exported from `src/index.js`, `src/asWebStream.js`, `src/web/index.js`).
+- **Node streams**: `isReadableNodeStream`, `isWritableNodeStream`, `isDuplexNodeStream` (canonical in `src/defs.js`, re-exported from every entry).
+- **Web streams**: `isReadableWebStream`, `isWritableWebStream`, `isDuplexWebStream` (canonical in `src/defs.js`, re-exported from every entry and from `src/asWebStream.js`).
 - Web streams passed to the `/node` chain are adapted via `Readable.fromWeb()`, `Writable.fromWeb()`, `Duplex.fromWeb()` with `{objectMode: true}`.
 
 ### Async-iterator wrappers (`makeStreamPuller` / `makeWebStreamPuller`)

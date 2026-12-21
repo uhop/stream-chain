@@ -371,7 +371,7 @@ import {
 } from 'stream-chain/defs.js';
 ```
 
-Web guards check for `getReader`/`pipeTo` / `getWriter`/`abort`. Node guards check for `.pipe`/`.on`/`_readableState` / `.write`/`.on`/`_writableState`. The `chain.X` static surface on `/node` and `/web` entries mirrors them.
+Web guards check for `getReader`/`pipeTo` / `getWriter`/`abort`. Node guards check for `.pipe`/`.on`/`_readableState` / `.write`/`.on`/`_writableState`. Every entry (`stream-chain`, `stream-chain/node`, `stream-chain/web`, `stream-chain/core`) re-exports them. Likely to leave the public API in 5.0.
 
 ## Utilities
 

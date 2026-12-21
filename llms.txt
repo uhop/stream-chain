@@ -136,7 +136,7 @@ import {
 } from 'stream-chain/defs.js';
 ```
 
-All shape-based — no `node:stream` import. Also accessible as `chain.isReadableWebStream` etc. on the `/node` and `/web` entries.
+All shape-based — no `node:stream` import. Also exported from every entry: `stream-chain`, `stream-chain/node`, `stream-chain/web`, and `stream-chain/core`. Likely to leave the public API in 5.0.
 
 ### dataSource(fn)
 
