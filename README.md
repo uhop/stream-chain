@@ -34,6 +34,8 @@ pipeline.on('finish', () => console.log('done'));
 pipeline.end('users.jsonl'); // a 10 TB file is fine
 ```
 
+`lookupPlan()` stands for your own asynchronous call, such as a database query. A runnable version with sample data is in [tests/manual/readmeExample.js](https://github.com/uhop/stream-chain/blob/master/tests/manual/readmeExample.js).
+
 The middle stages are plain functions; `stream-chain` handles the streaming, backpressure, and file handles. The source and sink don't have to be JSONL &mdash; any object stream works: a database cursor, an HTTP response, [stream-json](https://www.npmjs.com/package/stream-json) assembling tokens into objects, your own generator. JSONL just happens to be the most common on-disk format for object streams, so it ships in the box. See [Intro by examples](https://github.com/uhop/stream-chain/wiki/Intro) for more.
 
 ## Installation
