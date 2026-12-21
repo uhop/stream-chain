@@ -316,3 +316,12 @@ export {
   combineMany,
   combineManyMut
 };
+
+export {
+  isReadableWebStream,
+  isWritableWebStream,
+  isDuplexWebStream,
+  isReadableNodeStream,
+  isWritableNodeStream,
+  isDuplexNodeStream
+} from './defs.js';
