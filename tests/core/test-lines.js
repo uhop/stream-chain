@@ -2,42 +2,46 @@
 
 import test from 'tape-six';
 
-import {runChain} from '../web-helpers.js';
+import {chunks, runChain} from '../web-helpers.js';
 
 import lines from '../../src/utils/lines.js';
 
-test.asPromise('lines: LF and CRLF in one chunk', async (t, resolve) => {
-  const out = await runChain([lines()], ['a\nb\r\nc']);
-  t.deepEqual(out, ['a', 'b', 'c']);
+const checkEverySplit = async (t, input, expected) => {
+  for (let size = 1; size <= input.length; ++size) {
+    t.deepEqual(
+      await runChain([lines()], [...chunks(input, size)]),
+      expected,
+      'chunk size ' + size
+    );
+  }
+};
+
+test.asPromise('lines: LF and CRLF', async (t, resolve) => {
+  await checkEverySplit(t, 'a\nb\r\nc', ['a', 'b', 'c']);
   resolve();
 });
 
 test.asPromise('lines: a line across chunks', async (t, resolve) => {
-  const out = await runChain([lines()], ['ab', 'c\nd', 'e\n']);
-  t.deepEqual(out, ['abc', 'de']);
+  await checkEverySplit(t, 'abc\nde\n', ['abc', 'de']);
   resolve();
 });
 
 test.asPromise('lines: CRLF split across chunks', async (t, resolve) => {
-  const out = await runChain([lines()], ['abc\r', '\ndef\r', '\n']);
-  t.deepEqual(out, ['abc', 'def']);
+  await checkEverySplit(t, 'abc\r\ndef\r\n', ['abc', 'def']);
   resolve();
 });
 
 test.asPromise('lines: a lone CR stays in the line', async (t, resolve) => {
-  const out = await runChain([lines()], ['a\r', 'b\n']);
-  t.deepEqual(out, ['a\rb']);
+  await checkEverySplit(t, 'a\rb\n', ['a\rb']);
   resolve();
 });
 
 test.asPromise('lines: extra CRs before CRLF survive every chunk split', async (t, resolve) => {
-  const input = 'a\r\r\nb\r\r\r\nc\rd\r\nlast\r';
-  const expected = ['a\r', 'b\r\r', 'c\rd', 'last\r'];
-  t.deepEqual(await runChain([lines()], [input]), expected, 'one chunk');
-  t.deepEqual(await runChain([lines()], [...input]), expected, 'one character per chunk');
-  for (let i = 0; i <= input.length; ++i) {
-    const out = await runChain([lines()], [input.slice(0, i), '', input.slice(i)]);
-    t.deepEqual(out, expected, `split at ${i} with an empty chunk`);
-  }
+  await checkEverySplit(t, 'a\r\r\nb\r\r\r\nc\rd\r\nlast\r', ['a\r', 'b\r\r', 'c\rd', 'last\r']);
+  resolve();
+});
+
+test.asPromise('lines: empty lines and text outside ASCII', async (t, resolve) => {
+  await checkEverySplit(t, 'é\r\n\r\n字\n\n😀\r\r\n', ['é', '', '字', '', '😀\r']);
   resolve();
 });

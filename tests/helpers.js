@@ -2,6 +2,8 @@
 
 import {Readable, Writable} from 'node:stream';
 
+import {chunks} from './web-helpers.js';
+
 export {delay, webStreamToArray, writeAndCollect} from './web-helpers.js';
 
 export const streamToArray = array =>
@@ -16,17 +18,7 @@ export const streamToArray = array =>
 export const readString = (string, quant) =>
   new Readable({
     read() {
-      if (isNaN(quant) || quant < 1) {
-        this.push(string);
-      } else if (string instanceof Buffer) {
-        for (let i = 0; i < string.length; i += quant) {
-          this.push(string.slice(i, i + quant));
-        }
-      } else {
-        for (let i = 0; i < string.length; i += quant) {
-          this.push(string.slice(i, i + quant));
-        }
-      }
+      for (const chunk of chunks(string, quant)) this.push(chunk);
       this.push(null);
     }
   });

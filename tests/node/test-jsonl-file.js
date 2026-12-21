@@ -115,6 +115,30 @@ test.asPromise('parseFile: respects small readBlockSize (multi-block read)', asy
   resolve();
 });
 
+test.asPromise('file edge: every block size gives the same result', async (t, resolve) => {
+  const dir = await mkTmp();
+  try {
+    const objects = [{n: 1}, {s: 'é字😀'}, {n: 2}];
+    const inPath = join(dir, 'in.jsonl');
+    const outPath = join(dir, 'out.jsonl');
+    const bytes = new TextEncoder().encode(objects.map(o => JSON.stringify(o)).join('\r\n'));
+    await writeFile(inPath, bytes);
+
+    for (let size = 1; size <= bytes.length; ++size) {
+      const out = [];
+      for await (const v of pipe(parseFile({readBlockSize: size}))(inPath)) out.push(v.value);
+      t.deepEqual(out, objects, 'read block size ' + size);
+
+      const copy = pipe(parseFile(), r => r.value, stringerToFile(outPath, {writeBlockSize: size}));
+      await drain(copy(inPath));
+      t.equal(await readFile(outPath, 'utf8'), toJsonl(objects), 'write block size ' + size);
+    }
+  } finally {
+    await rm(dir, {recursive: true, force: true});
+  }
+  resolve();
+});
+
 test.asPromise('stringerToFile: writes JSONL via gen pipeline', async (t, resolve) => {
   const dir = await mkTmp();
   try {
@@ -227,9 +251,12 @@ test.asPromise('parseFile: a leading BOM is dropped, and only one', async (t, re
   try {
     const path = join(dir, 'bom.jsonl');
     await writeFile(path, '\uFEFF{"a":1}\n{"b":2}', 'utf8');
-    const out = [];
-    for await (const v of pipe(parseFile({readBlockSize: 2}))(path)) out.push(v.value);
-    t.deepEqual(out, [{a: 1}, {b: 2}]);
+    const {length} = await readFile(path);
+    for (let size = 1; size <= length; ++size) {
+      const out = [];
+      for await (const v of pipe(parseFile({readBlockSize: size}))(path)) out.push(v.value);
+      t.deepEqual(out, [{a: 1}, {b: 2}], 'block size ' + size);
+    }
 
     const twice = join(dir, 'bom2.jsonl');
     await writeFile(twice, '\uFEFF\uFEFF{"a":1}', 'utf8');

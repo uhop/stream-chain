@@ -9,6 +9,8 @@ import {join} from 'node:path';
 import asyncBlockWriter from '../../src/utils/asyncBlockWriter.js';
 import {none} from '../../src/defs.js';
 
+import {chunks} from '../web-helpers.js';
+
 test.asPromise('asyncBlockWriter: overlapping block writes share one open', async (t, resolve) => {
   const dir = await mkdtemp(join(tmpdir(), 'stream-chain-writer-'));
   try {
@@ -207,7 +209,9 @@ test.asPromise(
   'asyncBlockWriter: Unicode survives fragment and block boundaries',
   async (t, resolve) => {
     const dir = await mkdtemp(join(tmpdir(), 'stream-chain-writer-'));
+    const sample = 'aé字😀b';
     const cases = [
+      ...Array.from({length: sample.length}, (_, i) => [...chunks(sample, i + 1)]),
       ['abc\uD83D', '\uDE00def'],
       ['\uD83D', '\uDE00'],
       ['é', '😀', '字'],
@@ -218,7 +222,7 @@ test.asPromise(
       ['abc', '\uD83D']
     ];
     try {
-      for (const size of [1, 4, 5]) {
+      for (let size = 1; size <= 8; ++size) {
         for (const overlap of [false, true]) {
           for (const [index, chunks] of cases.entries()) {
             const path = join(dir, `${size}-${overlap}-${index}`);

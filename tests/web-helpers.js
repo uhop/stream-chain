@@ -18,6 +18,14 @@ export const delay =
       }, ms);
     });
 
+export const chunks = function* (input, quant) {
+  if (isNaN(quant) || quant < 1) {
+    yield input;
+    return;
+  }
+  for (let i = 0; i < input.length; i += quant) yield input.slice(i, i + quant);
+};
+
 export const webStreamToArray = array =>
   new WritableStream({
     write(chunk) {

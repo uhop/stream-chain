@@ -28,26 +28,36 @@ const withFile = async (bytes, fn) => {
   }
 };
 
-test.asPromise('asyncBlockReader: a leading BOM is dropped', async (t, resolve) => {
-  await withFile([...BOM, ...encode('ab')], async path => {
-    t.equal(await readAll(path), 'ab');
-    t.equal(await readAll(path, {readBlockSize: 1}), 'ab', 'split 1+1+1');
-    t.equal(await readAll(path, {readBlockSize: 2}), 'ab', 'split 2+1');
+// a block of N bytes puts the first split at byte N
+const checkEveryBlockSize = (t, bytes, expected, options) =>
+  withFile(bytes, async path => {
+    t.equal(await readAll(path, options), expected, 'default block size');
+    for (let size = 1; size <= bytes.length; ++size) {
+      const text = await readAll(path, {...options, readBlockSize: size});
+      t.equal(text, expected, 'block size ' + size);
+    }
   });
+
+test.asPromise(
+  'asyncBlockReader: a multi-byte character split across blocks',
+  async (t, resolve) => {
+    await checkEveryBlockSize(t, encode('aé€😀b'), 'aé€😀b');
+    resolve();
+  }
+);
+
+test.asPromise('asyncBlockReader: a leading BOM is dropped', async (t, resolve) => {
+  await checkEveryBlockSize(t, [...BOM, ...encode('ab')], 'ab');
   resolve();
 });
 
 test.asPromise('asyncBlockReader: only the leading BOM is dropped', async (t, resolve) => {
-  await withFile([...BOM, ...BOM, ...encode('a'), ...BOM, ...encode('b')], async path => {
-    t.equal(await readAll(path), '\uFEFFa\uFEFFb');
-    t.equal(await readAll(path, {readBlockSize: 1}), '\uFEFFa\uFEFFb', 'split into single bytes');
-  });
+  const bytes = [...BOM, ...BOM, ...encode('a'), ...BOM, ...encode('b')];
+  await checkEveryBlockSize(t, bytes, '\u{FEFF}a\u{FEFF}b');
   resolve();
 });
 
 test.asPromise('asyncBlockReader: ignoreBOM keeps the BOM', async (t, resolve) => {
-  await withFile([...BOM, ...encode('ab')], async path => {
-    t.equal(await readAll(path, {ignoreBOM: true}), '\uFEFFab');
-  });
+  await checkEveryBlockSize(t, [...BOM, ...encode('ab')], '\u{FEFF}ab', {ignoreBOM: true});
   resolve();
 });

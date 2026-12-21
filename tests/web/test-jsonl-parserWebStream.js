@@ -7,6 +7,8 @@ import stringerWebStream from '../../src/jsonl/stringerWebStream.js';
 import reduceWebStream from '../../src/utils/reduceWebStream.js';
 import {whenReady} from '../../src/utils/fixUtf8Stream.js';
 
+import {chunks} from '../web-helpers.js';
+
 const drainKeys = async readable => {
   const out = [];
   for await (const v of readable) out.push(v);
@@ -40,24 +42,22 @@ test.asPromise('parserWebStream: smoke test', async (t, resolve) => {
 test.asPromise(
   'parserWebStream: chunked input across multi-byte boundaries',
   async (t, resolve) => {
-    // Pipe through bytes split at arbitrary points; fixUtf8Stream + lines reassemble.
     const objects = [{n: 1}, {s: '日本語'}, {n: 2}];
     const json = objects.map(o => JSON.stringify(o)).join('\n');
     const bytes = new TextEncoder().encode(json);
 
-    // Split into byte windows of size 3 to force multi-byte interior splits.
-    const chunks = [];
-    for (let i = 0; i < bytes.length; i += 3) chunks.push(bytes.slice(i, i + 3));
+    for (let size = 1; size <= bytes.length; ++size) {
+      const parser = parserWebStream();
+      const writePromise = writeAll(parser.writable, [...chunks(bytes, size)]);
+      const out = await drainKeys(parser.readable);
+      await writePromise;
 
-    const parser = parserWebStream();
-    const writePromise = writeAll(parser.writable, chunks);
-    const out = await drainKeys(parser.readable);
-    await writePromise;
-
-    t.deepEqual(
-      out.map(o => o.value),
-      objects
-    );
+      t.deepEqual(
+        out.map(o => o.value),
+        objects,
+        'chunk size ' + size
+      );
+    }
     resolve();
   }
 );
