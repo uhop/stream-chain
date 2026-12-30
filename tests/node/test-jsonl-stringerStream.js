@@ -3,6 +3,7 @@
 import test from 'tape-six';
 
 import {Writable, Transform} from 'node:stream';
+import {finished} from 'node:stream/promises';
 
 import {readString, writeToArray} from '../helpers.js';
 
@@ -153,3 +154,56 @@ test.asPromise('jsonl stringerStream: custom separators - no value (default)', (
 
   stringer.end();
 });
+
+for (const kind of ['circular', 'bigint', 'toJSON', 'replacer']) {
+  test(`jsonl stringerStream: reports ${kind} errors through the stream`, async t => {
+    const expected = new Error(kind);
+    const options = {prefix: '[', suffix: ']', separator: ','};
+    let value;
+    switch (kind) {
+      case 'circular':
+        value = {};
+        value.self = value;
+        break;
+      case 'bigint':
+        value = {number: 1n};
+        break;
+      case 'toJSON':
+        value = {
+          toJSON() {
+            throw expected;
+          }
+        };
+        break;
+      case 'replacer':
+        value = {fail: true};
+        options.replacer = (_key, item) => {
+          if (item === value) throw expected;
+          return item;
+        };
+        break;
+    }
+    const stream = stringerStream(options);
+    const output = [];
+    const errors = [];
+    const callbacks = [];
+    stream.on('data', chunk => output.push(chunk.toString()));
+    stream.on('error', error => errors.push(error));
+    const completion = finished(stream).catch(error => error);
+    try {
+      stream.write({ok: true});
+      stream.write(value, error => callbacks.push(error));
+      const error = await completion;
+      t.ok(error instanceof (kind === 'circular' || kind === 'bigint' ? TypeError : Error));
+      if (kind === 'toJSON' || kind === 'replacer') t.equal(error, expected);
+      t.equal(errors.length, 1);
+      t.equal(errors[0], error);
+      t.equal(callbacks.length, 1);
+      t.equal(callbacks[0], error);
+      t.equal(output.join(''), '[{"ok":true}');
+      t.ok(stream.destroyed);
+    } finally {
+      stream.destroy();
+    }
+  });
+}

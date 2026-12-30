@@ -22,7 +22,13 @@ const stringer = options => {
     writableObjectMode: true,
     ...options,
     transform(value, _, callback) {
-      let result = JSON.stringify(value, replacer, space);
+      let result;
+      try {
+        result = JSON.stringify(value, replacer, space);
+      } catch (error) {
+        callback(error);
+        return;
+      }
       if (first) {
         first = false;
         result = prefix + result;
