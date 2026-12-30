@@ -76,7 +76,8 @@ const combineMany = (...args) => {
 };
 
 const combineManyMut = (a, ...args) => {
-  const values = a === none ? [] : a?.[manySymbol] === 1 ? a.values : [a];
+  const result = toMany(a),
+    values = result.values;
   for (let i = 0; i < args.length; ++i) {
     const b = args[i];
     if (b === none) continue;
@@ -86,7 +87,7 @@ const combineManyMut = (a, ...args) => {
       values.push(b);
     }
   }
-  return many(values);
+  return result;
 };
 
 // ---------------------------------------------------------------------------
