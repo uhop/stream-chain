@@ -61,13 +61,23 @@ const normalizeMany = o => {
   return o;
 };
 
+// push(...items) overflows the stack on a long list and is slower than a loop on a short one
+const MIN_SPREAD = 9,
+  MAX_SPREAD = 1024;
+
 const combineMany = (...args) => {
   const values = [];
   for (let i = 0; i < args.length; ++i) {
     const a = args[i];
     if (a === none) continue;
     if (a?.[manySymbol] === 1) {
-      values.push(...a.values);
+      const items = a.values,
+        n = items.length;
+      if (n >= MIN_SPREAD && n <= MAX_SPREAD) {
+        values.push(...items);
+      } else {
+        for (let j = 0; j < n; ++j) values.push(items[j]);
+      }
     } else {
       values.push(a);
     }
@@ -82,7 +92,13 @@ const combineManyMut = (a, ...args) => {
     const b = args[i];
     if (b === none) continue;
     if (b?.[manySymbol] === 1) {
-      values.push(...b.values);
+      const items = b.values,
+        n = items.length; // read once: items is values when b is a
+      if (n >= MIN_SPREAD && n <= MAX_SPREAD) {
+        values.push(...items);
+      } else {
+        for (let j = 0; j < n; ++j) values.push(items[j]);
+      }
     } else {
       values.push(b);
     }

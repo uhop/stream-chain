@@ -122,6 +122,33 @@ test('defs: combineManyMut() - variadic only first mutated', t => {
   t.deepEqual(getManyValues(c), [30]);
 });
 
+const range = (from, to) => Array.from({length: to - from}, (_, i) => from + i);
+const isRange = (values, size) => values.length === size && values.every((x, i) => x === i);
+
+test('defs: combineMany() and combineManyMut() - every length', t => {
+  for (const size of [0, 1, 8, 9, 1024, 1025, 200000]) {
+    const tail = many(range(3, 3 + size));
+    t.ok(
+      isRange(getManyValues(combineMany(0, many([1, 2]), tail)), size + 3),
+      `combineMany: ${size}`
+    );
+    t.ok(
+      isRange(getManyValues(combineManyMut(many([0, 1]), 2, tail)), size + 3),
+      `combineManyMut: ${size}`
+    );
+    t.equal(getManyValues(tail).length, size);
+  }
+});
+
+test('defs: combineManyMut() - a Many appended to itself', t => {
+  for (const size of [1, 8, 9, 1024, 1025]) {
+    const a = many(range(0, size)),
+      values = getManyValues(combineManyMut(a, a));
+    t.equal(values.length, 2 * size);
+    t.ok(values.every((x, i) => x === i % size));
+  }
+});
+
 test('defs: combineManyMut() - mutability', t => {
   const a = many([1, 2, 3]),
     b = many([4, 5, 6]),
