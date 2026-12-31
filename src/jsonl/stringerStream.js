@@ -9,7 +9,8 @@ const stringer = options => {
     separator = '\n',
     emptyValue,
     replacer,
-    space;
+    space,
+    throwOnUndefined = false;
   if (options) {
     if (typeof options.prefix == 'string') prefix = options.prefix;
     if (typeof options.suffix == 'string') suffix = options.suffix;
@@ -17,6 +18,7 @@ const stringer = options => {
     if (typeof options.emptyValue == 'string') emptyValue = options.emptyValue;
     replacer = options.replacer;
     space = options.space;
+    throwOnUndefined = !!options.throwOnUndefined;
   }
   return new Transform({
     writableObjectMode: true,
@@ -27,6 +29,10 @@ const stringer = options => {
         result = JSON.stringify(value, replacer, space);
       } catch (error) {
         callback(error);
+        return;
+      }
+      if (result === undefined) {
+        callback(throwOnUndefined ? new TypeError('JSON.stringify() returned undefined') : null);
         return;
       }
       if (first) {

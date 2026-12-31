@@ -17,6 +17,12 @@ interface StringerOptions {
   replacer?: (this: unknown, key: string, value: unknown) => unknown;
   /** Space argument for `JSON.stringify()`. */
   space?: string | number;
+  /**
+   * What to do with a value that `JSON.stringify()` turns into `undefined`, such as `undefined`,
+   * a function, or an object whose `toJSON()` returns `undefined`. When `true`, it fails with a
+   * `TypeError`. Defaults to `false`: the value is skipped.
+   */
+  throwOnUndefined?: boolean;
 }
 
 /**

@@ -17,6 +17,7 @@ const stringer = options => {
   let emptyValue;
   let replacer;
   let space;
+  let throwOnUndefined = false;
   if (options) {
     if (typeof options.prefix == 'string') prefix = options.prefix;
     if (typeof options.suffix == 'string') suffix = options.suffix;
@@ -24,6 +25,7 @@ const stringer = options => {
     if (typeof options.emptyValue == 'string') emptyValue = options.emptyValue;
     replacer = options.replacer;
     space = options.space;
+    throwOnUndefined = !!options.throwOnUndefined;
   }
   return flushable(value => {
     if (value === none) {
@@ -31,6 +33,10 @@ const stringer = options => {
       return suffix || none;
     }
     const result = JSON.stringify(value, replacer, space);
+    if (result === undefined) {
+      if (throwOnUndefined) throw new TypeError('JSON.stringify() returned undefined');
+      return none;
+    }
     if (first) {
       first = false;
       return prefix + result;

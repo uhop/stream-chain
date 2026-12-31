@@ -2,8 +2,8 @@
 
 import test from 'tape-six';
 
-import {Writable, Transform} from 'node:stream';
-import {finished} from 'node:stream/promises';
+import {Readable, Writable, Transform} from 'node:stream';
+import {finished, pipeline} from 'node:stream/promises';
 
 import {readString, writeToArray} from '../helpers.js';
 
@@ -207,3 +207,29 @@ for (const kind of ['circular', 'bigint', 'toJSON', 'replacer']) {
     }
   });
 }
+
+test('jsonl stringerStream: skips a record with no JSON', async t => {
+  const record = {toJSON: () => undefined};
+  const options = {emptyValue: 'empty', prefix: '[', suffix: ']', separator: ','};
+  const write = async (values, options) => {
+    const output = [];
+    await pipeline(Readable.from(values), stringerStream(options), writeToArray(output));
+    return output.join('');
+  };
+  t.equal(await write([record, 1, record, 2, record]), '1\n2');
+  t.equal(await write([record, 1, record, 2, record], options), '[1,2]');
+  t.equal(await write([record], options), 'empty');
+});
+
+test('jsonl stringerStream: throwOnUndefined errors the stream', async t => {
+  const output = [];
+  await t.rejects(
+    pipeline(
+      Readable.from([1, {toJSON: () => undefined}, 2]),
+      stringerStream({throwOnUndefined: true}),
+      writeToArray(output)
+    ),
+    TypeError
+  );
+  t.notOk(output.join('').includes('undefined'));
+});

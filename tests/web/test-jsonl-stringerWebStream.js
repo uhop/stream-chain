@@ -92,3 +92,27 @@ test.asPromise('jsonl stringerWebStream: has TransformStream shape', (t, resolve
   t.equal(typeof s.writable.getWriter, 'function');
   resolve();
 });
+
+test('jsonl stringerWebStream: skips a record with no JSON', async t => {
+  const record = {toJSON: () => undefined};
+  const options = {emptyValue: 'empty', prefix: '[', suffix: ']', separator: ','};
+  const write = async (values, options) =>
+    (await writeAndCollect(stringerWebStream(options), values)).join('');
+  t.equal(await write([record, 1, record, 2, record]), '1\n2');
+  t.equal(await write([record, 1, record, 2, record], options), '[1,2]');
+  t.equal(await write([record], options), 'empty');
+});
+
+test('jsonl stringerWebStream: throwOnUndefined errors the stream', async t => {
+  const stream = stringerWebStream({throwOnUndefined: true});
+  const writer = stream.writable.getWriter();
+  const reading = stream.readable
+    .getReader()
+    .read()
+    .catch(error => error);
+  const writing = writer.write({toJSON: () => undefined}).catch(error => error);
+  writer.closed.catch(() => {});
+  const [readError, writeError] = await Promise.all([reading, writing]);
+  t.ok(readError instanceof TypeError);
+  t.equal(writeError, readError);
+});

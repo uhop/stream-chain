@@ -7,7 +7,8 @@ const stringerWebStream = options => {
     separator = '\n',
     emptyValue,
     replacer,
-    space;
+    space,
+    throwOnUndefined = false;
   if (options) {
     if (typeof options.prefix == 'string') prefix = options.prefix;
     if (typeof options.suffix == 'string') suffix = options.suffix;
@@ -15,6 +16,7 @@ const stringerWebStream = options => {
     if (typeof options.emptyValue == 'string') emptyValue = options.emptyValue;
     replacer = options.replacer;
     space = options.space;
+    throwOnUndefined = !!options.throwOnUndefined;
   }
 
   const strategy = options?.strategy;
@@ -25,6 +27,10 @@ const stringerWebStream = options => {
     {
       transform(value, controller) {
         const result = JSON.stringify(value, replacer, space);
+        if (result === undefined) {
+          if (throwOnUndefined) throw new TypeError('JSON.stringify() returned undefined');
+          return;
+        }
         if (first) {
           first = false;
           controller.enqueue(prefix + result);

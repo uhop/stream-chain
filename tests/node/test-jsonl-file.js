@@ -202,6 +202,20 @@ test.asPromise(
   }
 );
 
+test('stringerToFile: forwards throwOnUndefined', async t => {
+  const dir = await mkTmp();
+  try {
+    const path = join(dir, 'out.jsonl');
+    const write = options =>
+      drain(pipe(items => items.values(), stringerToFile(path, options))([1, undefined, 2]));
+    await write();
+    t.equal(await readFile(path, 'utf8'), '1\n2');
+    await t.rejects(write({throwOnUndefined: true}), TypeError);
+  } finally {
+    await rm(dir, {recursive: true, force: true});
+  }
+});
+
 test.asPromise('stringerToFile: empty input produces empty file', async (t, resolve) => {
   const dir = await mkTmp();
   try {

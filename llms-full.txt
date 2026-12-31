@@ -684,7 +684,7 @@ Function-pipeline JSONL stringer. Returns a flushable suitable as a stage in a `
 
 This is the canonical building block. `stringerStream` (Node Transform) and `stringerWebStream` (Web TransformStream) keep their stream-shaped contracts for stream consumers; the function form is what the file-edge `stringerToFile` composes with.
 
-Options: same as `stringerStream` (`prefix`, `suffix`, `separator`, `emptyValue`, `replacer`, `space`).
+Options: same as `stringerStream` (`prefix`, `suffix`, `separator`, `emptyValue`, `replacer`, `space`, `throwOnUndefined`).
 
 ```js
 import stringer from 'stream-chain/jsonl/stringer.js';
@@ -703,6 +703,7 @@ Node `Transform` that serializes objects to JSONL. Options extend Duplex options
 - `suffix` (string, default: '') — appended to output.
 - `separator` (string, default: '\n') — between items.
 - `emptyValue` (string, default: prefix + suffix) — output when no values.
+- `throwOnUndefined` (boolean, default: false) — a value that `JSON.stringify()` turns into `undefined` (`undefined`, a function, a symbol, an object whose `toJSON()` returns `undefined`, or a record that `replacer` drops) is skipped; with `true` it fails with a `TypeError`.
 - Default: `{writableObjectMode: true, readableObjectMode: false}`.
 
 ```js
@@ -720,7 +721,7 @@ stringerStream({prefix: '[', suffix: ']', separator: ','});
 
 Web Streams counterpart of `stringerStream()`. Implemented as a `TransformStream` — JSON.stringify is synchronous so the platform's transform machinery is sufficient (no need for a custom `{readable, writable}` pair like `asWebStream`). `flush()` emits the suffix (or `emptyValue` / `prefix+suffix` on an empty stream).
 
-Options: same as `stringerStream` (`prefix`, `suffix`, `separator`, `emptyValue`, `replacer`, `space`) plus `strategy` / `readableStrategy` / `writableStrategy` for Web Streams `QueuingStrategy` configuration.
+Options: same as `stringerStream` (`prefix`, `suffix`, `separator`, `emptyValue`, `replacer`, `space`, `throwOnUndefined`) plus `strategy` / `readableStrategy` / `writableStrategy` for Web Streams `QueuingStrategy` configuration.
 
 Returns `TransformStream<T, string>` — use via `pipeThrough()` or directly in a `/web` chain.
 
@@ -761,7 +762,7 @@ Returns a `gen()` pipeline shaped as `(value) => AsyncGenerator<never>` — the 
 
 Options:
 - `writeBlockSize` (number, default: 1 MB) — buffered block size before issuing a `fileHandle.write()`.
-- All `stringer` options (`prefix`, `suffix`, `separator`, `emptyValue`, `replacer`, `space`) — forwarded.
+- All `stringer` options (`prefix`, `suffix`, `separator`, `emptyValue`, `replacer`, `space`, `throwOnUndefined`) — forwarded.
 
 The writer's `final()` runs on flush (when `none` propagates through the pipe) and is what closes the file handle, so the chain MUST be driven through `pipe(...)`:
 

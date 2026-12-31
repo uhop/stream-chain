@@ -20,6 +20,7 @@ const stringerOpts: JsonlStringerOptions = {
   separator: '\n',
   prefix: '',
   suffix: '',
+  throwOnUndefined: false,
   highWaterMark: 16
 };
 

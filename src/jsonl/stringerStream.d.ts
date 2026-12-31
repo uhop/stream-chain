@@ -27,6 +27,12 @@ interface StringerOptions {
    * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify
    */
   space?: string | number;
+  /**
+   * What to do with a value that `JSON.stringify()` turns into `undefined`, such as `undefined`,
+   * a function, or an object whose `toJSON()` returns `undefined`. When `true`, it fails with a
+   * `TypeError`. Defaults to `false`: the value is skipped.
+   */
+  throwOnUndefined?: boolean;
 }
 
 /**

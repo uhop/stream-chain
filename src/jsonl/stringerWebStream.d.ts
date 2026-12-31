@@ -23,6 +23,12 @@ interface StringerWebStreamOptions {
    * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify
    */
   space?: string | number;
+  /**
+   * What to do with a value that `JSON.stringify()` turns into `undefined`, such as `undefined`,
+   * a function, or an object whose `toJSON()` returns `undefined`. When `true`, it fails with a
+   * `TypeError`. Defaults to `false`: the value is skipped.
+   */
+  throwOnUndefined?: boolean;
   /** Queuing strategy applied to both sides if no side-specific strategy is given. */
   strategy?: QueuingStrategy;
   /** Optional Web Streams `QueuingStrategy` for the writable side. Overrides `strategy`. */
