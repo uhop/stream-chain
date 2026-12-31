@@ -17,7 +17,13 @@ const reduceStream = (options, initial) => {
       ...options,
       /** @this {import('node:stream').Writable & {accumulator: any}} */
       write(chunk, _, callback) {
-        const result = reducer.call(this, this.accumulator, chunk);
+        let result;
+        try {
+          result = reducer.call(this, this.accumulator, chunk);
+        } catch (error) {
+          callback(error);
+          return;
+        }
         if (result && typeof result.then == 'function') {
           result.then(
             value => {

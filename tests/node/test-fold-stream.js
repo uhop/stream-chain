@@ -1,6 +1,7 @@
 'use strict';
 
 import test from 'tape-six';
+import {finished} from 'node:stream/promises';
 
 import {delay} from '../web-helpers.js';
 import readableFrom from '../../src/utils/readableFrom.js';
@@ -27,3 +28,29 @@ test.asPromise('fold: reduce stream async', (t, resolve) => {
     resolve();
   });
 });
+
+for (const async of [false, true]) {
+  test(`fold: reduce stream reports ${async ? 'rejected' : 'thrown'} errors`, async t => {
+    const expected = new Error('reducer failed');
+    const reducer = (acc, value) => {
+      if (value === 2) throw expected;
+      return acc + value;
+    };
+    const stream = reduceStream(async ? async (...args) => reducer(...args) : reducer, 0);
+    const errors = [];
+    const callbacks = [];
+    stream.on('error', error => errors.push(error));
+    const completion = finished(stream).catch(error => error);
+    try {
+      stream.write(1);
+      stream.write(2, error => callbacks.push(error));
+      t.equal(await completion, expected);
+      t.deepEqual(errors, [expected]);
+      t.deepEqual(callbacks, [expected]);
+      t.equal(stream.accumulator, 1);
+      t.ok(stream.destroyed);
+    } finally {
+      stream.destroy();
+    }
+  });
+}
