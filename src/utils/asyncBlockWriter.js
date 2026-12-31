@@ -22,6 +22,7 @@
 // Node-only (uses `node:fs/promises`).
 
 import {open} from 'node:fs/promises';
+import {Buffer} from 'node:buffer';
 import {flushable, none} from '../defs.js';
 
 const DEFAULT_WRITE_BLOCK = 1 << 20; // 1 MB
@@ -36,6 +37,19 @@ const asyncBlockWriter = (path, options) => {
 
   const ensureOpen = async () => {
     if (!fh) fh = await open(path, 'w');
+  };
+
+  const writeAll = async data => {
+    const {bytesWritten} = await fh.write(data);
+    if (!bytesWritten) throw new Error('asyncBlockWriter: write made no progress');
+    if (bytesWritten === Buffer.byteLength(data)) return;
+    // A short write may split a UTF-8 sequence: resume by bytes, not string characters.
+    const bytes = Buffer.from(data);
+    for (let offset = bytesWritten; offset < bytes.length;) {
+      const {bytesWritten} = await fh.write(bytes, offset, bytes.length - offset);
+      if (!bytesWritten) throw new Error('asyncBlockWriter: write made no progress');
+      offset += bytesWritten;
+    }
   };
 
   const checkUsable = () => {
@@ -84,7 +98,7 @@ const asyncBlockWriter = (path, options) => {
         checkUsable();
         try {
           await ensureOpen();
-          await fh.write(data);
+          await writeAll(data);
         } catch (e) {
           // Our own block write (or open) failed mid-pass — release the handle
           // on the way out so a failed write never leaks the fd, then surface
@@ -119,7 +133,7 @@ const asyncBlockWriter = (path, options) => {
           if (buf.length) {
             const data = buf;
             buf = '';
-            await fh.write(data);
+            await writeAll(data);
           }
         } catch (e) {
           pending = e;
