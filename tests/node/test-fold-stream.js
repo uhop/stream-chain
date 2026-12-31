@@ -54,3 +54,17 @@ for (const async of [false, true]) {
     }
   });
 }
+
+test('fold: reduce stream reports an error thrown after an asynchronous record', async t => {
+  const expected = new Error('reducer failed');
+  const stream = reduceStream((acc, value) => {
+    if (value === 2) throw expected;
+    return Promise.resolve(acc + value);
+  }, 0);
+  const completion = finished(stream).catch(error => error);
+  stream.write(1);
+  stream.write(2);
+  t.equal(await completion, expected);
+  t.equal(stream.accumulator, 1);
+  t.ok(stream.destroyed);
+});
