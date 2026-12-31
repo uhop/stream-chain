@@ -59,6 +59,15 @@ npm i --save stream-chain
 
 Full documentation is in the **[wiki](https://github.com/uhop/stream-chain/wiki)** &mdash; browse the [index](https://github.com/uhop/stream-chain/wiki/Home), or [search it](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-chain) by name.
 
+## Companion projects
+
+- [stream-json](https://www.npmjs.com/package/stream-json) &mdash; parses, filters, and writes JSON and JSONC files larger than available memory. Built on `stream-chain`.
+- [stream-csv-as-json](https://www.npmjs.com/package/stream-csv-as-json) &mdash; does the same for CSV files, with the token format of `stream-json`. Built on `stream-chain`.
+- [stream-join](https://www.npmjs.com/package/stream-join) &mdash; combines several streams into one. Built on `stream-chain`.
+- [stream-fork](https://www.npmjs.com/package/stream-fork) &mdash; sends the items of one stream to several outputs.
+
+To publish your own pipeline stages, see [Build a package](https://github.com/uhop/stream-chain/wiki/Build-a-package).
+
 ## License
 
 BSD-3-Clause

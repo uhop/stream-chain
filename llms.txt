@@ -316,5 +316,10 @@ const pipeline = chain([transform] as const);
 ## Links
 
 - Docs: https://github.com/uhop/stream-chain/wiki
+- How to publish your own stages as a package: https://github.com/uhop/stream-chain/wiki/Build-a-package
 - npm: https://www.npmjs.com/package/stream-chain
 - Full LLM reference: https://github.com/uhop/stream-chain/blob/master/llms-full.txt
+- Companion (JSON and JSONC): https://github.com/uhop/stream-json
+- Companion (CSV): https://github.com/uhop/stream-csv-as-json
+- Companion (N streams into one): https://github.com/uhop/stream-join
+- Companion (one stream to several outputs): https://github.com/uhop/stream-fork
