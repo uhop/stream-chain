@@ -79,6 +79,33 @@ test.asPromise(
   }
 );
 
+test('makeWebStreamPuller: cancel after return leaves queued data for the next reader', async t => {
+  const stream = makeReadable([1, 2]);
+  const puller = makeWebStreamPuller(stream);
+  await puller.next();
+  await puller.return();
+  await puller.cancel('late cleanup');
+  const rest = [];
+  for await (const value of stream) rest.push(value);
+  t.deepEqual(rest, [2]);
+});
+
+test('makeWebStreamPuller: cancel after break respects a new reader', async t => {
+  const stream = makeReadable([1, 2]);
+  const puller = makeWebStreamPuller(stream);
+  for await (const value of puller) {
+    t.equal(value, 1);
+    break;
+  }
+  const reader = stream.getReader();
+  try {
+    await puller.cancel('late cleanup');
+    t.equal((await reader.read()).value, 2);
+  } finally {
+    reader.releaseLock();
+  }
+});
+
 test.asPromise(
   'makeWebStreamPuller: cancel() cancels stream + releases lock',
   async (t, resolve) => {

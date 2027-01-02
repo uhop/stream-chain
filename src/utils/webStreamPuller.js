@@ -7,11 +7,19 @@
 
 const makeWebStreamPuller = stream => {
   const iter = stream[Symbol.asyncIterator]({preventCancel: true});
+  let returned = false;
   return {
     next: () => iter.next(),
-    return: value => iter.return(value),
-    // Release the lock (via return) then cancel the source with the reason.
-    cancel: reason => iter.return().then(() => stream.cancel(reason)),
+    return: value => {
+      returned = true;
+      return iter.return(value);
+    },
+    async cancel(reason) {
+      // After return() the stream may belong to another reader.
+      if (returned) return;
+      await iter.return();
+      return stream.cancel(reason);
+    },
     [Symbol.asyncIterator]() {
       return this;
     }

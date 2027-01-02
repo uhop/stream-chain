@@ -581,8 +581,8 @@ Wraps a Web Streams `ReadableStream` as a non-destructive async iterator. Built 
 import makeWebStreamPuller from 'stream-chain/utils/webStreamPuller.js';
 
 const puller = makeWebStreamPuller(readable);
-for await (const v of puller) { /* ... */ }
-await puller.cancel(new Error('user aborted')); // explicit cancel-with-reason
+await puller.next();
+await puller.cancel(new Error('user aborted')); // after return() or a loop break this is a no-op
 ```
 
 ## JSONL support
